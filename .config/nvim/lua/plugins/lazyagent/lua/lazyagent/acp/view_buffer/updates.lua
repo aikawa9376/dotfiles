@@ -266,17 +266,22 @@ function M.new(ctx)
 
     vim.api.nvim_create_autocmd({ "WinResized", "VimResized" }, {
       group = group,
-      callback = function()
-        for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
-          if buffer_var(bufnr, "lazyagent_acp_pane_id") ~= nil and first_visible_window(bufnr) then
-            for _, win in ipairs(vim.fn.win_findbuf(bufnr)) do
-              if vim.api.nvim_win_is_valid(win) then
-                local opts = pane_opts_for_bufnr(bufnr)
-                apply_transcript_window_opts(win, opts.is_vertical == true, opts)
-              end
+      callback = function(args)
+        -- Resizing a notification also fires WinResized. Reapplying ACP window
+        -- defaults would briefly reset the Markdown renderer's wrap options.
+        local wins = args.event == "WinResized" and (vim.v.event.windows or {}) or vim.api.nvim_list_wins()
+        local resized_buffers = {}
+        for _, win in ipairs(wins) do
+          if vim.api.nvim_win_is_valid(win) then
+            local bufnr = vim.api.nvim_win_get_buf(win)
+            if is_acp_buffer(bufnr) then
+              refresh_transcript_window(bufnr, win)
+              resized_buffers[bufnr] = true
             end
-            pcall(refresh_buffer_layout, bufnr, { check_footer = true })
           end
+        end
+        for bufnr in pairs(resized_buffers) do
+          pcall(refresh_buffer_layout, bufnr, { check_footer = true })
         end
       end,
     })

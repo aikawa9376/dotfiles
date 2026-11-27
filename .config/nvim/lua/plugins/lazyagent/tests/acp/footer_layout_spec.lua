@@ -123,11 +123,13 @@ function M.run()
     append("\n " .. string.rep("折り返し test ", 16))
     bottom("wrapped output")
 
+    -- A synthetic WinResized has no v:event.windows. Exercise the global
+    -- resize path here and leave native split resize to the attached UI test.
     vim.api.nvim_win_set_height(win, 16)
-    vim.api.nvim_exec_autocmds("WinResized", {})
+    vim.api.nvim_exec_autocmds("VimResized", {})
     bottom("height-only expansion")
     vim.api.nvim_win_set_height(win, 10)
-    vim.api.nvim_exec_autocmds("WinResized", {})
+    vim.api.nvim_exec_autocmds("VimResized", {})
     bottom("height-only contraction")
 
     -- Async renderer callbacks preserve the user's callback and reconcile

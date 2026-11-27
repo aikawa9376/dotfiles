@@ -20,9 +20,11 @@ nvim --headless --clean -u NONE -l .config/nvim/tests/noice_acp_layout.lua
 ```
 
 This separate test uses the installed renderers, Nui and Markdown parser in an
-isolated attached UI. It keeps a real Noice progress notification visible through
-twelve updates and dismissal, checking ACP decoration IDs, render count, source
-tick, wrapped height, cursor and viewport. It never connects to the active editor.
+isolated attached UI. It sends LSP progress events through Noice and verifies
+that the popup really resizes during updates. It checks ACP decorations, render
+count, source tick, wrapped height, cursor and viewport with the transcript
+focused and while typing in the neighboring window. It also checks dismissal
+and reflow after resizing the ACP window itself.
 
 `tests/acp/fake_agent.lua` runs as a real child process over stdio. The suite intentionally exercises
 fragmented and batched JSON-RPC messages, unknown updates, host requests, capability negotiation,
