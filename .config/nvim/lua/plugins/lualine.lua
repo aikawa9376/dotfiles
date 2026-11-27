@@ -3,6 +3,23 @@ return {
   event = "BufReadPre",
   config = function()
     local lualine = require("lualine")
+
+    local function recording_status()
+      local atom_repeat = package.loaded["atom-repeat"]
+      if type(atom_repeat) == "table" and type(atom_repeat.recording_status) == "function" then
+        return atom_repeat.recording_status()
+      end
+      return vim.fn.reg_recording() .. " recording"
+    end
+
+    vim.api.nvim_create_autocmd({ "RecordingEnter", "RecordingLeave" }, {
+      group = vim.api.nvim_create_augroup("LualineRecording", { clear = true }),
+      callback = function()
+        vim.schedule(function()
+          lualine.refresh({ place = { "statusline" } })
+        end)
+      end,
+    })
     local multicursor_ns = vim.api.nvim_create_namespace("nvim.multicursor")
 
     local function multicursor_active()
@@ -378,7 +395,7 @@ return {
           }
         },
         lualine_x = {
-          { function() return vim.fn.reg_recording() .. " recording" end, cond = conditions.recording, color = { fg = "#ff9e64" } },
+          { recording_status, cond = conditions.recording, color = { fg = "#ff9e64" } },
           {
             overseer_statusline,
             cond = conditions.hide_in_width,
