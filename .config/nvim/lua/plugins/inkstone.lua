@@ -27,6 +27,12 @@ return {
           require('inkstone.state').get(ctx.buf).typography.enabled = false
         end
       end,
+      render = function(ctx)
+        if vim.bo[ctx.buf].filetype == 'blink-cmp-documentation' and vim.api.nvim_get_mode().mode == 'c' then
+          -- Blink flushes the float before Inkstone's scheduled decorations are ready.
+          vim.api.nvim__redraw({ win = ctx.win, flush = true })
+        end
+      end,
     },
     heading = {
       sign = false,
