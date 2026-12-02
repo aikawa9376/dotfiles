@@ -285,8 +285,15 @@ function M.new(ctx)
       end
       if width and width > 0 and rebuilt:match("^─ ") and line_has_tail(rebuilt) then
         local prefix = tail_prefix(rebuilt)
+        local min_tail = ctx.truncate_headers and 0 or 4
+        -- Long titles (model names, timestamps) must not push the rule past the
+        -- window edge and wrap; ellipsize the title so a short rule still fits.
+        local max_prefix = width - 1 - min_tail
+        if min_tail > 0 and max_prefix > 4 and strdisplaywidth(prefix) > max_prefix then
+          prefix = truncate_header(prefix, max_prefix)
+        end
         local prefix_width = strdisplaywidth(prefix)
-        local tail_len = math.max(ctx.truncate_headers and 0 or 8, width - prefix_width - 1)
+        local tail_len = math.max(min_tail, width - prefix_width - 1)
         rebuilt = tail_len > 0 and (prefix .. " " .. string.rep("─", tail_len)) or prefix
       end
       if ctx.truncate_headers and width and width > 0 and section_heading_for_line(rebuilt) then

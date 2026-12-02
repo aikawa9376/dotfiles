@@ -88,6 +88,7 @@ local suites = {
   "tests.acp.renderer_layout_spec",
   "tests.acp.markdown_node_spec",
   "tests.acp.transcript_preview_spec",
+  "tests.acp.header_tail_spec",
   "tests.acp.highlighter_spec",
   "tests.acp.parser_gc_spec",
   "tests.acp.sections_spec",
